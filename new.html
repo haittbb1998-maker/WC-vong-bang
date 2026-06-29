@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Bình Chọn World Cup 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#06120c;--bg2:#0a1f14;--panel:rgba(18,38,27,.72);--panel-solid:#122a1c;
+ --line:rgba(74,222,128,.14);--line2:rgba(74,222,128,.28);
+ --green:#22c55e;--green-l:#4ade80;--emerald:#10b981;--lime:#a3e635;
+ --mint:#6ee7b7;--ink:#eafff3;--mut:#8fb3a0;--mut2:#6e8c7c;
+ --gold:#fbbf24;--red:#f87171;--cyan:#22d3ee;--violet:#a78bfa;
+ --glow:0 0 0 1px rgba(74,222,128,.12),0 8px 40px -12px rgba(16,185,129,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',system-ui,sans-serif;color:var(--ink);line-height:1.55;background:var(--bg);
+ background-image:
+  radial-gradient(1200px 600px at 50% -10%,rgba(16,185,129,.18),transparent 60%),
+  radial-gradient(800px 500px at 100% 10%,rgba(34,211,238,.08),transparent 55%),
+  radial-gradient(700px 500px at 0% 30%,rgba(163,230,53,.07),transparent 50%),
+  linear-gradient(180deg,#06120c,#040d08 60%);
+ background-attachment:fixed;padding-bottom:80px;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+::selection{background:rgba(74,222,128,.3)}
+
+/* animated pitch lines bg */
+.pitch{position:fixed;inset:0;z-index:0;opacity:.05;pointer-events:none;
+ background-image:repeating-linear-gradient(90deg,transparent 0 78px,rgba(74,222,128,.6) 78px 80px)}
+
+/* HERO */
+header{position:relative;z-index:2;padding:56px 0 80px;overflow:hidden}
+.hero-glow{position:absolute;top:-180px;left:50%;transform:translateX(-50%);width:760px;height:380px;
+ background:radial-gradient(ellipse,rgba(34,197,94,.4),transparent 70%);filter:blur(40px);animation:pulse 6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55;transform:translateX(-50%) scale(1)}50%{opacity:.85;transform:translateX(-50%) scale(1.08)}}
+header .wrap{position:relative;z-index:2}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(34,197,94,.1);
+ border:1px solid var(--line2);padding:7px 16px;border-radius:40px;font-size:12.5px;font-weight:600;
+ letter-spacing:.6px;text-transform:uppercase;color:var(--green-l);margin-bottom:20px;backdrop-filter:blur(8px);
+ animation:fadeDown .7s ease both}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+header h1{font-family:'Sora',sans-serif;font-size:42px;font-weight:800;letter-spacing:-1px;line-height:1.08;
+ animation:fadeUp .7s .05s ease both}
+header h1 .grad{background:linear-gradient(120deg,var(--green-l),var(--lime),var(--mint));-webkit-background-clip:text;
+ background-clip:text;-webkit-text-fill-color:transparent}
+header p{color:var(--mut);margin-top:14px;font-size:16px;max-width:600px;animation:fadeUp .7s .12s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:16px;margin-top:-50px;position:relative;z-index:5;margin-bottom:40px}
+.kpi{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 20px;
+ backdrop-filter:blur(16px);box-shadow:var(--glow);overflow:hidden;transition:transform .3s,border-color .3s}
+.kpi::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(74,222,128,.08),transparent 50%);opacity:0;transition:opacity .3s}
+.kpi:hover{transform:translateY(-5px);border-color:var(--line2)}
+.kpi:hover::before{opacity:1}
+.kpi .ico{font-size:22px;margin-bottom:10px;display:block;filter:drop-shadow(0 0 8px rgba(74,222,128,.4))}
+.kpi .v{font-family:'Sora',sans-serif;font-size:30px;font-weight:800;line-height:1;letter-spacing:-1px;
+ background:linear-gradient(120deg,#fff,var(--mint));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.kpi .v small{font-size:16px;color:var(--green-l);font-weight:700;-webkit-text-fill-color:var(--green-l)}
+.kpi .l{font-size:11.5px;color:var(--mut);margin-top:9px;text-transform:uppercase;letter-spacing:.7px;font-weight:600}
+
+/* CARD */
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;margin-bottom:24px;
+ backdrop-filter:blur(16px);box-shadow:0 10px 40px -20px rgba(0,0,0,.6);overflow:hidden}
+.card::after{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--line2),transparent)}
+.card h2{font-family:'Sora',sans-serif;font-size:20px;margin-bottom:5px;font-weight:700;display:flex;align-items:center;gap:11px;color:#fff}
+.card h2 .e{font-size:22px;filter:drop-shadow(0 0 6px rgba(74,222,128,.4))}
+.card .sub{font-size:13.5px;color:var(--mut);margin-bottom:22px}
+
+/* TABLE */
+.tbl-scroll{overflow-x:auto;border-radius:14px;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+th,td{padding:13px 10px;text-align:center}
+th{background:rgba(34,197,94,.08);color:var(--green-l);font-weight:600;font-size:11.5px;text-transform:uppercase;
+ letter-spacing:.5px;white-space:nowrap;border-bottom:1px solid var(--line2)}
+td{border-bottom:1px solid rgba(74,222,128,.06)}
+th:first-child{border-radius:12px 0 0 0}th:last-child{border-radius:0 12px 0 0}
+td.name{text-align:left;font-weight:600;color:#fff}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:rgba(74,222,128,.05)}
+tr.r1 td{background:linear-gradient(90deg,rgba(251,191,36,.12),transparent)}
+tr.r2 td{background:linear-gradient(90deg,rgba(148,163,184,.1),transparent)}
+tr.r3 td{background:linear-gradient(90deg,rgba(180,120,60,.1),transparent)}
+.rank-num{display:inline-flex;width:27px;height:27px;align-items:center;justify-content:center;border-radius:50%;
+ background:rgba(74,222,128,.1);color:var(--mut);font-weight:700;font-size:12px;border:1px solid var(--line)}
+.medal{font-size:20px;filter:drop-shadow(0 0 6px rgba(251,191,36,.5))}
+.bar{height:8px;background:rgba(255,255,255,.06);border-radius:6px;overflow:hidden;display:inline-block;width:66px;vertical-align:middle;margin-left:8px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--emerald),var(--lime));border-radius:6px;box-shadow:0 0 8px rgba(74,222,128,.5);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.pill{display:inline-block;padding:3px 12px;border-radius:30px;font-size:12px;font-weight:700}
+.tag{display:inline-block;padding:2px 10px;border-radius:7px;font-size:12px;font-weight:600;background:rgba(74,222,128,.1);color:var(--mint);border:1px solid var(--line)}
+
+/* CHART */
+.chartbox{position:relative;height:300px}
+.chartbox.tall{height:440px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+
+/* MINI */
+.mini{position:relative;background:linear-gradient(150deg,var(--panel),rgba(10,31,20,.6));border:1px solid var(--line);
+ border-radius:20px;padding:22px;backdrop-filter:blur(12px);overflow:hidden}
+.mini::after{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--line2),transparent)}
+.mini .cap{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--green-l);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.mini ol{list-style:none;counter-reset:m}
+.mini li{counter-increment:m;display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed rgba(74,222,128,.1);font-size:14px}
+.mini li:last-child{border:none}
+.mini li::before{content:counter(m);width:24px;height:24px;flex:0 0 24px;background:rgba(74,222,128,.12);color:var(--green-l);
+ border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:1px solid var(--line)}
+.mini li.gold::before{background:linear-gradient(135deg,var(--gold),#f59e0b);color:#3a2800;border:none;box-shadow:0 0 12px rgba(251,191,36,.5)}
+.mini .nm{font-weight:600;color:#fff;flex:1}
+.mini .vl{font-weight:700;color:var(--green-l)}
+.duo{display:flex;flex-direction:column;gap:11px}
+.duo .pair{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-radius:13px;
+ background:rgba(74,222,128,.05);border:1px solid var(--line);font-size:14px}
+.duo .pair b{color:#fff}
+
+.note{font-size:13px;color:var(--mut);background:rgba(34,197,94,.06);border-left:3px solid var(--green);
+ padding:13px 17px;border-radius:0 10px 10px 0;margin-top:18px;line-height:1.6}
+.note b{color:var(--mint)}
+.tabs{display:flex;gap:9px;margin-bottom:20px;flex-wrap:wrap}
+.tab{padding:9px 19px;border-radius:30px;border:1px solid var(--line);background:rgba(74,222,128,.04);cursor:pointer;
+ font-size:13px;font-weight:600;color:var(--mut);transition:all .2s;font-family:inherit}
+.tab:hover{border-color:var(--line2);color:var(--mint)}
+.tab.active{background:linear-gradient(120deg,var(--emerald),var(--green));color:#04140b;border-color:transparent;
+ box-shadow:0 4px 16px -4px rgba(34,197,94,.6)}
+.sec-title{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:var(--green-l);text-transform:uppercase;
+ letter-spacing:1px;margin:44px 0 18px;display:flex;align-items:center;gap:12px}
+.sec-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+footer{text-align:center;color:var(--mut2);font-size:12px;margin-top:44px;line-height:1.7}
+
+@media(max-width:980px){.grid3{grid-template-columns:1fr 1fr}.chartbox{height:280px}.chartbox.tall{height:420px}}
+@media(max-width:760px){
+ .grid2,.grid3{grid-template-columns:1fr}
+ .card{padding:20px;border-radius:20px}
+ header{padding:44px 0 70px}
+ header h1{font-size:30px}
+ header p{font-size:14.5px}
+ .kpis{grid-template-columns:repeat(2,1fr);gap:13px;margin-top:-42px}
+ .kpi{padding:18px 16px}.kpi .v{font-size:25px}
+ .card h2{font-size:18px}
+ .chartbox{height:300px}.chartbox.tall{height:540px}
+ .col-hide-m{display:none}
+ table{min-width:0;font-size:13.5px}th,td{padding:11px 7px}
+ .bar{width:50px}.sec-title{margin:32px 0 15px}
+}
+@media(max-width:430px){
+ .wrap{padding:0 14px}header h1{font-size:25px}.kpi .v{font-size:22px}
+ .card{padding:16px}.card h2{font-size:16px}.card .sub{font-size:12.5px}
+ .chartbox{height:280px}.chartbox.tall{height:580px}
+ table{font-size:12.5px}th,td{padding:10px 5px}
+ .tab{padding:8px 14px;font-size:12px}.bar{width:40px;margin-left:6px}
+ .rank-num{width:23px;height:23px;font-size:11px}.medal{font-size:17px}
+}
+@media(hover:none){.kpi:hover{transform:none}tbody tr:hover{background:transparent}.tab{-webkit-tap-highlight-color:transparent}}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="pitch"></div>
+
+<header>
+<div class="hero-glow"></div>
+<div class="wrap">
+<span class="badge"><span class="dot"></span> World Cup 2026 · Cập nhật 29/6</span>
+<h1>Bình Chọn <span class="grad">World Cup 2026</span><br>Dashboard Phòng</h1>
+<p id="heroSub">Tổng hợp kết quả dự đoán vòng bảng, chấm điểm theo tỉ số quy đổi kèo chấp. Xếp hạng, quỹ tiền và những thống kê vui.</p>
+</div>
+</header>
+
+<div class="wrap">
+<div class="kpis" id="kpis"></div>
+
+<div class="sec-title reveal">🏆 Xếp hạng & Quỹ tiền</div>
+
+<div class="card reveal">
+<h2><span class="e">💸</span> Bảng xếp hạng — đoán sai nhiều nhất lên đầu</h2>
+<div class="sub">Càng sai nhiều, càng nộp quỹ nhiều. Bấm để đảo chiều xem ai chuẩn nhất.</div>
+<div class="tabs"><div class="tab active" data-s="worst">😅 Tệ nhất trước</div><div class="tab" data-s="best">🎯 Giỏi nhất trước</div></div>
+<div class="tbl-scroll"><table id="rankTable"></table></div>
+<div class="note"><b>Cách chấm:</b> dự đoán tính ĐÚNG khi khớp kết quả sau khi cộng kèo chấp vào tỉ số gốc. Ô "x" = bỏ lỡ, tính là sai.</div>
+</div>
+
+<div class="grid2">
+<div class="card reveal"><h2><span class="e">💰</span> Quỹ phải nộp</h2><div class="sub">Đơn vị: nghìn VND</div><div class="chartbox tall"><canvas id="fundChart"></canvas></div></div>
+<div class="card reveal"><h2><span class="e">📈</span> Tỉ lệ đoán đúng</h2><div class="sub" id="pctSub">% trên các trận đã đá</div><div class="chartbox tall"><canvas id="pctChart"></canvas></div></div>
+</div>
+
+<div class="card reveal">
+<h2><span class="e">🧾</span> Tình trạng nộp quỹ</h2><div class="sub">Ai đã nộp, ai còn nợ — theo cột "Đã thu / Còn phải nộp" trong file</div>
+<div class="kpis" id="payKpis" style="margin-top:0;margin-bottom:20px"></div>
+<div class="tbl-scroll"><table id="payTable"></table></div>
+</div>
+
+<div class="sec-title reveal">📊 Phân tích kết quả</div>
+
+<div class="grid2">
+<div class="card reveal"><h2><span class="e">🎲</span> <span id="resTitle">Kết quả các trận</span></h2><div class="sub">Hòa / Đội 1 thắng / Đội 2 thắng (kèo chấp)</div><div class="chartbox"><canvas id="resChart"></canvas></div></div>
+<div class="card reveal"><h2><span class="e">🧠</span> Phòng đoán vs Thực tế</h2><div class="sub">Xu hướng lựa chọn của cả phòng so với kết quả thật</div><div class="chartbox"><canvas id="biasChart"></canvas></div></div>
+</div>
+
+<div class="card reveal">
+<h2><span class="e">🗂️</span> Tỉ lệ đúng theo bảng đấu</h2><div class="sub">% lượt đoán đúng của cả phòng — bảng nào dễ "ăn", bảng nào hay sập</div>
+<div class="chartbox"><canvas id="grpChart"></canvas></div>
+</div>
+
+<div class="card reveal">
+<h2><span class="e">🎯</span> Loại kết quả nào khó đoán nhất?</h2><div class="sub">Khi trận kết thúc Hòa / Đội 1 / Đội 2, cả phòng đoán trúng bao nhiêu %</div>
+<div class="chartbox" style="height:230px"><canvas id="outChart"></canvas></div>
+<div class="note" id="outNote"></div>
+</div>
+
+<div class="card reveal">
+<h2><span class="e">🥅</span> Mức độ khó của từng trận</h2>
+<div class="tabs"><div class="tab active" data-m="hard">😈 Khó đoán nhất</div><div class="tab" data-m="easy">😎 Dễ đoán nhất</div></div>
+<div class="tbl-scroll"><table id="matchTable"></table></div>
+</div>
+
+<div class="sec-title reveal">🎉 Thống kê vui</div>
+<div class="grid3">
+ <div class="mini reveal"><div class="cap">🔥 Chuỗi đúng dài nhất</div><ol id="streakList"></ol></div>
+ <div class="mini reveal"><div class="cap">🥶 Chuỗi sai dài nhất</div><ol id="loseList"></ol></div>
+ <div class="mini reveal"><div class="cap">🧊 "Vua" đoán Hòa</div><ol id="hoaList"></ol></div>
+</div>
+<div class="grid2">
+ <div class="mini reveal"><div class="cap">💪 Điểm bản lĩnh</div><ol id="clutchList"></ol><div style="font-size:11px;color:var(--mut2);margin-top:11px">*đoán trúng những trận hầu như cả phòng sai</div></div>
+ <div class="mini reveal"><div class="cap">🤔 Người mê "cửa dưới"</div><ol id="udList2"></ol></div>
+</div>
+
+<div class="grid2">
+ <div class="card reveal"><h2><span class="e">👯</span> Cặp "song trùng"</h2><div class="sub">Hai người đoán giống nhau nhiều nhất</div><div class="duo" id="twinList"></div></div>
+ <div class="card reveal"><h2><span class="e">⚔️</span> Cặp "khắc khẩu"</h2><div class="sub">Hai người đoán khác nhau nhiều nhất</div><div class="duo" id="oppList"></div></div>
+</div>
+
+<div class="sec-title reveal">⏱️ Phong độ & Tranh cãi</div>
+<div class="card reveal"><h2><span class="e">📉</span> Phong độ cả phòng theo chặng</h2><div class="sub" id="formSub">Chia đều các trận thành 3 chặng</div><div class="chartbox" style="height:230px"><canvas id="formChart"></canvas></div><div class="note" id="formNote"></div></div>
+
+<div class="card reveal">
+<h2><span class="e">🔥</span> Trận gây tranh cãi nhất</h2><div class="sub">Trận mà phòng chia phe đều nhất giữa Hòa / Đội 1 / Đội 2 — không ai dám chắc</div>
+<div class="tbl-scroll"><table id="divTable"></table></div>
+</div>
+
+<footer>⚽ Tạo từ file Tổng hợp KQ WC2026 · Số liệu xác thực bằng chính công thức trong file gốc<br>Excel ↔ Web khớp 100%</footer>
+</div>
+
+<script>
+const D = {"players":[{"ten":"a Khoa","da":60,"dung":18,"sai":42,"x":0,"nop":440000,"vd":"","paid":0,"remain":440000},{"ten":"a Khôi","da":60,"dung":17,"sai":43,"x":7,"nop":430000,"vd":"","paid":0,"remain":430000},{"ten":"a Nghĩa","da":60,"dung":15,"sai":45,"x":0,"nop":470000,"vd":"","paid":1000000,"remain":-530000},{"ten":"a Vũ","da":60,"dung":23,"sai":37,"x":0,"nop":390000,"vd":"","paid":500000,"remain":-110000},{"ten":"c Cún","da":60,"dung":21,"sai":39,"x":0,"nop":390000,"vd":"","paid":0,"remain":390000},{"ten":"C Vân","da":60,"dung":21,"sai":39,"x":1,"nop":390000,"vd":"","paid":390000,"remain":0},{"ten":"a Tún","da":60,"dung":23,"sai":37,"x":0,"nop":370000,"vd":"","paid":0,"remain":370000},{"ten":"Hải","da":60,"dung":16,"sai":44,"x":0,"nop":440000,"vd":"","paid":0,"remain":440000},{"ten":"My","da":60,"dung":20,"sai":40,"x":0,"nop":420000,"vd":"","paid":0,"remain":420000},{"ten":"Hà","da":60,"dung":25,"sai":35,"x":0,"nop":370000,"vd":"","paid":370000,"remain":0},{"ten":"Lành","da":60,"dung":23,"sai":37,"x":0,"nop":117000,"vd":"","paid":0,"remain":117000},{"ten":"Thư","da":60,"dung":21,"sai":39,"x":0,"nop":410000,"vd":"","paid":410000,"remain":0},{"ten":"Huyền Trang","da":60,"dung":22,"sai":38,"x":0,"nop":400000,"vd":"","paid":0,"remain":400000},{"ten":"Thu Trang","da":60,"dung":21,"sai":39,"x":1,"nop":390000,"vd":"","paid":0,"remain":390000},{"ten":"Trung","da":60,"dung":21,"sai":39,"x":0,"nop":390000,"vd":"","paid":0,"remain":390000},{"ten":"Giang","da":60,"dung":25,"sai":35,"x":0,"nop":350000,"vd":"","paid":350000,"remain":0},{"ten":"Phương","da":60,"dung":24,"sai":36,"x":2,"nop":360000,"vd":"","paid":0,"remain":360000},{"ten":"Nhung","da":60,"dung":26,"sai":34,"x":0,"nop":360000,"vd":"","paid":360000,"remain":0},{"ten":"Vy","da":60,"dung":26,"sai":34,"x":4,"nop":360000,"vd":"","paid":360000,"remain":0}],"groups":[{"g":"A","dung":17,"tot":76},{"g":"B","dung":30,"tot":76},{"g":"C","dung":28,"tot":76},{"g":"D","dung":27,"tot":76},{"g":"E","dung":16,"tot":76},{"g":"F","dung":41,"tot":76},{"g":"G","dung":34,"tot":114},{"g":"H","dung":30,"tot":114},{"g":"I","dung":56,"tot":114},{"g":"J","dung":44,"tot":114},{"g":"K","dung":48,"tot":114},{"g":"L","dung":37,"tot":114}],"matches":[{"id":13,"pair":"Spain - Cape Verde","score":"0-2","hc":"0-2","cor":1,"tot":18},{"id":14,"pair":"Belgium - Egypt","score":"0-1","hc":"1-2","cor":4,"tot":17},{"id":15,"pair":"Saudi Arabia - Uruguay","score":"0-0","hc":"1-1","cor":5,"tot":17},{"id":16,"pair":"Iran - New Zealand","score":"0-0","hc":"2-2","cor":7,"tot":17},{"id":17,"pair":"France - Senegal","score":"0-1","hc":"3-2","cor":16,"tot":19},{"id":18,"pair":"Iraq - Norway","score":"2-0","hc":"3-4","cor":4,"tot":19},{"id":19,"pair":"Argentina - Algeria","score":"0-1","hc":"3-1","cor":13,"tot":19},{"id":20,"pair":"Austria - Jordan","score":"0-1","hc":"3-2","cor":5,"tot":19},{"id":21,"pair":"Portugal - DR Congo","score":"0-2","hc":"1-3","cor":2,"tot":19},{"id":22,"pair":"England - Croatia","score":"0-1","hc":"4-3","cor":5,"tot":19},{"id":23,"pair":"Ghana - Panama","score":"0-0","hc":"1-0","cor":14,"tot":19},{"id":24,"pair":"Uzbekistan - Colombia","score":"1-0","hc":"2-3","cor":12,"tot":19},{"id":25,"pair":"Czech Republic - South Africa","score":"0-0","hc":"1-1","cor":2,"tot":19},{"id":26,"pair":"Switzerland - Bosnia & Herzegovina","score":"0-1","hc":"4-2","cor":16,"tot":19},{"id":27,"pair":"Canada - Qatar","score":"0-2","hc":"6-2","cor":1,"tot":19},{"id":28,"pair":"Mexico - South Korea","score":"0-0","hc":"1-0","cor":11,"tot":19},{"id":29,"pair":"USA - Australia","score":"0-1","hc":"2-1","cor":11,"tot":19},{"id":30,"pair":"Scotland - Morocco","score":"1-0","hc":"1-1","cor":3,"tot":19},{"id":31,"pair":"Brazil - Haiti","score":"0-2","hc":"3-2","cor":16,"tot":19},{"id":32,"pair":"Turkey - Paraguay","score":"0-1","hc":"0-2","cor":3,"tot":19},{"id":33,"pair":"Netherlands - Sweden","score":"0-0","hc":"5-1","cor":17,"tot":19},{"id":34,"pair":"Germany - Ivory Coast","score":"0-1","hc":"2-2","cor":3,"tot":19},{"id":35,"pair":"Ecuador - Curacao","score":"0-2","hc":"0-2","cor":3,"tot":19},{"id":36,"pair":"Tunisia - Japan","score":"1-0","hc":"1-4","cor":13,"tot":19},{"id":37,"pair":"Spain - Saudi Arabia","score":"0-2","hc":"4-2","cor":15,"tot":18},{"id":38,"pair":"Belgium - Iran","score":"0-2","hc":"0-2","cor":7,"tot":19},{"id":39,"pair":"Uruguay - Cape Verde","score":"0-1","hc":"2-3","cor":2,"tot":19},{"id":40,"pair":"New Zealand - Egypt","score":"1-0","hc":"2-3","cor":5,"tot":19},{"id":41,"pair":"Argentina - Austria","score":"0-2","hc":"2-2","cor":6,"tot":19},{"id":42,"pair":"France - Iraq","score":"0-2","hc":"3-2","cor":16,"tot":19},{"id":43,"pair":"Norway - Senegal","score":"0-1","hc":"3-3","cor":4,"tot":19},{"id":44,"pair":"Jordan - Algeria","score":"1-0","hc":"2-2","cor":8,"tot":19},{"id":45,"pair":"Portugal - Uzbekistan","score":"0-2","hc":"5-2","cor":14,"tot":19},{"id":46,"pair":"England - Ghana","score":"0-2","hc":"0-2","cor":2,"tot":19},{"id":47,"pair":"Panama - Croatia","score":"1-0","hc":"1-1","cor":8,"tot":19},{"id":48,"pair":"Colombia - DR Congo","score":"0-1","hc":"1-1","cor":2,"tot":19},{"id":49,"pair":"Switzerland - Canada","score":"0-0","hc":"2-1","cor":3,"tot":19},{"id":50,"pair":"Bosnia & Herzegovina - Qatar","score":"0-1","hc":"3-2","cor":10,"tot":19},{"id":51,"pair":"Morocco - Haiti","score":"0-2","hc":"4-4","cor":4,"tot":19},{"id":52,"pair":"Scotland - Brazil","score":"2-0","hc":"2-3","cor":5,"tot":19},{"id":53,"pair":"South Africa - South Korea","score":"1-0","hc":"2-0","cor":0,"tot":19},{"id":54,"pair":"Czech Republic - Mexico","score":"1-0","hc":"1-3","cor":4,"tot":19},{"id":55,"pair":"Curacao - Ivory Coast","score":"2-0","hc":"2-2","cor":7,"tot":18},{"id":56,"pair":"Ecuador - Germany","score":"1-0","hc":"3-1","cor":3,"tot":19},{"id":57,"pair":"Tunisia - Netherlands","score":"3-0","hc":"4-3","cor":7,"tot":19},{"id":58,"pair":"Japan - Sweden","score":"0-1","hc":"1-2","cor":4,"tot":19},{"id":59,"pair":"Turkey - USA","score":"1-0","hc":"4-2","cor":7,"tot":19},{"id":60,"pair":"Paraguay - Australia","score":"0-0","hc":"0-0","cor":6,"tot":19},{"id":61,"pair":"Norway - France","score":"1-0","hc":"2-4","cor":8,"tot":17},{"id":62,"pair":"Senegal - Iraq","score":"0-2","hc":"5-2","cor":8,"tot":17},{"id":63,"pair":"Cape Verde - Saudi Arabia","score":"0-0","hc":"0-0","cor":4,"tot":18},{"id":64,"pair":"Uruguay - Spain","score":"1-0","hc":"1-1","cor":3,"tot":18},{"id":65,"pair":"New Zealand - Belgium","score":"2-0","hc":"3-5","cor":6,"tot":19},{"id":66,"pair":"Egypt - Iran","score":"0-0","hc":"1-1","cor":5,"tot":19},{"id":67,"pair":"Panama - England","score":"2-0","hc":"2-2","cor":5,"tot":19},{"id":68,"pair":"Croatia - Ghana","score":"0-1","hc":"2-2","cor":3,"tot":19},{"id":69,"pair":"Colombia - Portugal","score":"1-0","hc":"1-0","cor":10,"tot":19},{"id":70,"pair":"DR Congo - Uzbekistan","score":"0-1","hc":"3-2","cor":8,"tot":19},{"id":71,"pair":"Algeria - Austria","score":"1-0","hc":"4-3","cor":10,"tot":19},{"id":72,"pair":"Jordan - Argentina","score":"2-0","hc":"3-3","cor":2,"tot":19}],"res":{"hoa":19,"d1":24,"d2":17},"nmatch":60,"x":{"choice":{"hoa":302,"d1":524,"d2":299},"byout":{"hoa":[87,354],"d1":[236,453],"d2":[85,318]},"streak":[{"ten":"C Vân","v":5},{"ten":"Hà","v":5},{"ten":"Giang","v":5},{"ten":"Phương","v":5},{"ten":"My","v":4},{"ten":"Vy","v":4}],"lose":[{"ten":"Hải","v":16},{"ten":"a Khoa","v":11},{"ten":"a Khôi","v":11},{"ten":"My","v":10},{"ten":"Thu Trang","v":10},{"ten":"a Nghĩa","v":9}],"hoa":[{"ten":"a Vũ","hoa":24,"tot":60},{"ten":"C Vân","hoa":23,"tot":59},{"ten":"Huyền Trang","hoa":23,"tot":60},{"ten":"Phương","hoa":21,"tot":58},{"ten":"a Tún","hoa":21,"tot":60},{"ten":"Trung","hoa":20,"tot":60}],"underdog":[{"ten":"Lành","n":24,"tot":60,"pct":40},{"ten":"a Nghĩa","n":23,"tot":60,"pct":38},{"ten":"Hà","n":22,"tot":60,"pct":37},{"ten":"a Khôi","n":17,"tot":53,"pct":32},{"ten":"Thư","n":19,"tot":60,"pct":32},{"ten":"My","n":18,"tot":60,"pct":30}],"clutch":[{"ten":"a Nghĩa","v":51},{"ten":"Thư","v":44},{"ten":"Nhung","v":28},{"ten":"Phương","v":25},{"ten":"Lành","v":22},{"ten":"Vy","v":22}],"twins":[{"a":"Thu Trang","b":"Giang","pct":75,"same":44,"tot":59},{"a":"c Cún","b":"Giang","pct":70,"same":42,"tot":60},{"a":"c Cún","b":"Thu Trang","pct":69,"same":41,"tot":59}],"opposite":[{"a":"a Nghĩa","b":"Giang","pct":22,"same":13,"tot":60},{"a":"a Nghĩa","b":"Vy","pct":21,"same":12,"tot":56},{"a":"a Nghĩa","b":"Thư","pct":20,"same":12,"tot":60}],"form":[{"lbl":"Trận 13–32","pct":40,"d":151,"t":373},{"lbl":"Trận 33–52","pct":39,"d":147,"t":379},{"lbl":"Trận 53–72","pct":29,"d":110,"t":373}],"div":[{"id":41,"pair":"Argentina - Austria","hoa":6,"d1":7,"d2":6,"out":"Hòa","ent":1.58},{"id":60,"pair":"Paraguay - Australia","hoa":6,"d1":7,"d2":6,"out":"Hòa","ent":1.58},{"id":38,"pair":"Belgium - Iran","hoa":7,"d1":5,"d2":7,"out":"Đội 2","ent":1.57},{"id":59,"pair":"Turkey - USA","hoa":7,"d1":7,"d2":5,"out":"Đội 1","ent":1.57},{"id":44,"pair":"Jordan - Algeria","hoa":8,"d1":5,"d2":6,"out":"Hòa","ent":1.56},{"id":52,"pair":"Scotland - Brazil","hoa":8,"d1":6,"d2":5,"out":"Đội 2","ent":1.56}]}};
+const X = D.x;
+const fmt = n => n.toLocaleString('vi-VN');
+const GREEN='#22c55e',GREENL='#4ade80',EMERALD='#10b981',LIME='#a3e635',MINT='#6ee7b7',GOLD='#fbbf24',RED='#f87171',CYAN='#22d3ee',VIOLET='#a78bfa',MUT='#8fb3a0',GRID='rgba(74,222,128,.08)';
+Chart.defaults.font.family="'Outfit',sans-serif";Chart.defaults.color='#8fb3a0';Chart.defaults.font.size=12;
+
+const totDa=D.players.reduce((s,p)=>s+p.da,0);
+const totDung=D.players.reduce((s,p)=>s+p.dung,0);
+const totFund=D.players.reduce((s,p)=>s+p.nop,0);
+const best=[...D.players].sort((a,b)=>b.dung/b.da-a.dung/a.da)[0];
+
+// ===== KPI with count-up =====
+const kpiDefs=[
+ ['👥',D.players.length,'','Người tham gia',0],
+ ['⚽',D.nmatch,'','Trận đã đá',0],
+ ['🎯',totDung/totDa*100,'%','Tỉ lệ đúng chung',1],
+ ['💰',totFund/1000000,'tr','Tổng quỹ (VND)',2],
+ ['👑',best.ten,'','Đoán chuẩn nhất',-1],
+];
+document.getElementById('kpis').innerHTML=kpiDefs.map((k,i)=>'<div class="kpi"><span class="ico">'+k[0]+'</span><div class="v" data-target="'+(k[4]>=0?k[1]:'')+'" data-dec="'+k[4]+'" data-suf="'+k[2]+'">'+(k[4]>=0?'0'+(k[2]?'<small>'+k[2]+'</small>':''):k[1])+'</div><div class="l">'+k[3]+'</div></div>').join('');
+
+function countUp(el){
+ const t=parseFloat(el.dataset.target),dec=parseInt(el.dataset.dec),suf=el.dataset.suf;
+ if(isNaN(t))return;const dur=1100,t0=performance.now();
+ function step(now){let p=Math.min((now-t0)/dur,1);p=1-Math.pow(1-p,3);
+  const val=(t*p).toFixed(dec);el.innerHTML=val+(suf?'<small>'+suf+'</small>':'');
+  if(p<1)requestAnimationFrame(step);}
+ requestAnimationFrame(step);
+}
+
+// ===== DYNAMIC TEXT =====
+document.getElementById('heroSub').textContent='Tổng hợp kết quả dự đoán '+D.nmatch+' trận vòng bảng, chấm điểm theo tỉ số quy đổi kèo chấp. Xếp hạng, quỹ tiền và những thống kê vui.';
+document.getElementById('pctSub').textContent='% trên '+D.nmatch+' trận';
+document.getElementById('resTitle').textContent='Kết quả '+D.nmatch+' trận';
+document.getElementById('formSub').textContent='Chia '+D.nmatch+' trận thành 3 chặng — tỉ lệ đúng chung mỗi chặng';
+(function(){const ob=X.byout;const pc=k=>Math.round(ob[k][0]/ob[k][1]*100);
+ const order=[['hoa','HÒA'],['d1','Đội 1 thắng'],['d2','Đội 2 thắng']].sort((a,b)=>pc(a[0])-pc(b[0]));
+ const easy=order[order.length-1],hard=order[0];
+ document.getElementById('outNote').innerHTML='Khó nhất với cả phòng là <b>'+hard[1]+'</b> (chỉ ~'+pc(hard[0])+'% đúng), trong khi <b>'+easy[1]+'</b> dễ trúng nhất (~'+pc(easy[0])+'%) — đa số có xu hướng chọn đội cửa trên.';
+ const f=X.form,last=f[f.length-1],avg=Math.round((f[0].pct+f[1].pct)/2);
+ document.getElementById('formNote').innerHTML=last.pct<avg?'Càng về cuối càng đoán tệ: chặng cuối ('+last.lbl+') chỉ còn <b>'+last.pct+'%</b> đúng, tụt so với hai chặng đầu (~'+avg+'%).':'Phong độ cải thiện dần: chặng cuối ('+last.lbl+') đạt <b>'+last.pct+'%</b>, cao hơn hai chặng đầu (~'+avg+'%).';
+})();
+
+// ===== PAYMENT =====
+(function(){
+ const totPaid=D.players.reduce((s,p)=>s+(p.paid||0),0),totRemain=D.players.reduce((s,p)=>s+(p.remain||0),0);
+ const donePeople=D.players.filter(p=>(p.remain||0)<=0&&(p.paid||0)>0).length;
+ document.getElementById('payKpis').innerHTML=[['✅',(totPaid/1000000).toFixed(2)+'<small>tr</small>','Đã thu'],['⏳',(Math.max(totRemain,0)/1000000).toFixed(2)+'<small>tr</small>','Còn phải thu'],['🙆',donePeople+'/'+D.players.length,'Người đã nộp']].map(k=>'<div class="kpi"><span class="ico">'+k[0]+'</span><div class="v">'+k[1]+'</div><div class="l">'+k[2]+'</div></div>').join('');
+ const arr=[...D.players].sort((a,b)=>(b.remain||0)-(a.remain||0));
+ let h='<thead><tr><th>Tên</th><th>Phải nộp</th><th class="col-hide-m">Đã thu</th><th>Còn phải nộp</th><th>Tình trạng</th></tr></thead><tbody>';
+ arr.forEach(p=>{const rm=p.remain||0,done=rm<=0&&(p.paid||0)>0;
+  const st=done?'<span class="pill" style="background:rgba(34,197,94,.15);color:'+GREENL+'">✓ Xong</span>':(p.paid>0?'<span class="pill" style="background:rgba(251,191,36,.15);color:'+GOLD+'">Nộp 1 phần</span>':'<span class="pill" style="background:rgba(248,113,113,.15);color:'+RED+'">Chưa nộp</span>');
+  h+='<tr><td class="name">'+p.ten+'</td><td>'+fmt(p.nop)+'</td><td class="col-hide-m">'+fmt(p.paid||0)+'</td><td><b>'+fmt(Math.max(rm,0))+'</b>'+(rm<0?' <span style="font-size:11px;color:'+GREENL+'">(dư '+fmt(-rm)+')</span>':'')+'</td><td>'+st+'</td></tr>';});
+ document.getElementById('payTable').innerHTML=h+'</tbody>';
+})();
+
+// ===== RANK =====
+const medalsBad={1:'💸',2:'🤡',3:'😅'},medalsGood={1:'🥇',2:'🥈',3:'🥉'};
+function renderRank(mode){
+ const arr=[...D.players].sort((a,b)=>mode==='worst'?a.dung/a.da-b.dung/b.da:b.dung/b.da-a.dung/a.da);
+ const med=mode==='worst'?medalsBad:medalsGood;
+ let h='<thead><tr><th>#</th><th>Tên</th><th class="col-hide-m">Đã đá</th><th>Đúng</th><th>Sai</th><th>% Đúng</th><th class="col-hide-m">Bỏ lỡ</th><th class="col-hide-m">Đội VĐ</th><th>Phải nộp</th></tr></thead><tbody>';
+ arr.forEach((p,i)=>{const rk=i+1,pct=p.dung/p.da*100,cls=rk<=3?'r'+rk:'';
+  h+='<tr class="'+cls+'"><td>'+(med[rk]?'<span class="medal">'+med[rk]+'</span>':'<span class="rank-num">'+rk+'</span>')+'</td>'
+   +'<td class="name">'+p.ten+'</td><td class="col-hide-m">'+p.da+'</td><td><b style="color:'+GREENL+'">'+p.dung+'</b></td><td><b style="color:'+RED+'">'+p.sai+'</b></td>'
+   +'<td><b>'+pct.toFixed(1)+'%</b><span class="bar"><i style="width:'+pct+'%"></i></span></td>'
+   +'<td class="col-hide-m">'+(p.x?'<span class="tag">'+p.x+'</span>':'—')+'</td><td class="col-hide-m">'+(p.vd?'<span class="tag">'+p.vd+'</span>':'—')+'</td><td><b>'+fmt(p.nop)+'</b></td></tr>';});
+ document.getElementById('rankTable').innerHTML=h+'</tbody>';
+}
+renderRank('worst');
+document.querySelectorAll('.tab[data-s]').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab[data-s]').forEach(x=>x.classList.remove('active'));t.classList.add('active');renderRank(t.dataset.s);});
+
+// ===== CHARTS =====
+const gridCfg={color:GRID},tickCfg={color:MUT};
+function commonScale(extra){return Object.assign({grid:gridCfg,ticks:tickCfg},extra||{})}
+const fsort=[...D.players].sort((a,b)=>b.nop-a.nop);
+new Chart(fundChart,{type:'bar',data:{labels:fsort.map(p=>p.ten),datasets:[{data:fsort.map(p=>p.nop/1000),backgroundColor:fsort.map((p,i)=>i<3?GOLD:EMERALD),borderRadius:7,borderSkipped:false}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw*1000)+'đ'}}},scales:{x:commonScale({ticks:{color:MUT,callback:v=>v+'k'}}),y:{grid:{display:false},ticks:tickCfg}},maintainAspectRatio:false,animation:{duration:1100}}});
+const psort=[...D.players].sort((a,b)=>b.dung/b.da-a.dung/a.da);
+new Chart(pctChart,{type:'bar',data:{labels:psort.map(p=>p.ten),datasets:[{data:psort.map(p=>+(p.dung/p.da*100).toFixed(1)),backgroundColor:psort.map((p,i)=>i<3?LIME:EMERALD),borderRadius:7,borderSkipped:false}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+'% ('+psort[c.dataIndex].dung+'/'+psort[c.dataIndex].da+')'}}},scales:{x:commonScale({max:55,ticks:{color:MUT,callback:v=>v+'%'}}),y:{grid:{display:false},ticks:tickCfg}},maintainAspectRatio:false,animation:{duration:1100}}});
+new Chart(resChart,{type:'doughnut',data:{labels:['Hòa','Đội 1 thắng','Đội 2 thắng'],datasets:[{data:[D.res.hoa,D.res.d1,D.res.d2],backgroundColor:[MUT,EMERALD,GOLD],borderWidth:3,borderColor:'#0a1f14'}]},options:{cutout:'60%',plugins:{legend:{position:'bottom',labels:{padding:16,usePointStyle:true,pointStyle:'circle',color:MINT}}},maintainAspectRatio:false}});
+const totChoice=X.choice.hoa+X.choice.d1+X.choice.d2,totRes=D.res.hoa+D.res.d1+D.res.d2;
+new Chart(biasChart,{type:'bar',data:{labels:['Hòa','Đội 1 thắng','Đội 2 thắng'],datasets:[{label:'Phòng đoán',data:[X.choice.hoa,X.choice.d1,X.choice.d2].map(v=>+(v/totChoice*100).toFixed(0)),backgroundColor:EMERALD,borderRadius:6},{label:'Thực tế',data:[D.res.hoa,D.res.d1,D.res.d2].map(v=>+(v/totRes*100).toFixed(0)),backgroundColor:GOLD,borderRadius:6}]},options:{plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',color:MINT,padding:14}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw+'%'}}},scales:{y:commonScale({max:60,ticks:{color:MUT,callback:v=>v+'%'}}),x:{grid:{display:false},ticks:tickCfg}},maintainAspectRatio:false}});
+new Chart(grpChart,{type:'bar',data:{labels:D.groups.map(g=>'Bảng '+g.g),datasets:[{data:D.groups.map(g=>+(g.dung/g.tot*100).toFixed(0)),backgroundColor:D.groups.map(g=>{const v=g.dung/g.tot;return v>=.5?LIME:v<=.25?RED:EMERALD}),borderRadius:7,borderSkipped:false}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+'% ('+D.groups[c.dataIndex].dung+'/'+D.groups[c.dataIndex].tot+')'}}},scales:{y:commonScale({max:100,ticks:{color:MUT,callback:v=>v+'%'}}),x:{grid:{display:false},ticks:tickCfg}},maintainAspectRatio:false,animation:{duration:1100}}});
+const ob=X.byout;
+new Chart(outChart,{type:'bar',data:{labels:['Trận HÒA','ĐỘI 1 thắng','ĐỘI 2 thắng'],datasets:[{data:[ob.hoa[0]/ob.hoa[1]*100,ob.d1[0]/ob.d1[1]*100,ob.d2[0]/ob.d2[1]*100].map(v=>+v.toFixed(0)),backgroundColor:[RED,LIME,RED],borderRadius:7,borderSkipped:false}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const k=[ob.hoa,ob.d1,ob.d2][c.dataIndex];return c.raw+'% ('+k[0]+'/'+k[1]+')'}}}},scales:{x:commonScale({max:70,ticks:{color:MUT,callback:v=>v+'%'}}),y:{grid:{display:false},ticks:tickCfg}},maintainAspectRatio:false}});
+new Chart(formChart,{type:'line',data:{labels:X.form.map(f=>f.lbl),datasets:[{data:X.form.map(f=>f.pct),borderColor:LIME,backgroundColor:'rgba(163,230,53,.12)',fill:true,tension:.35,borderWidth:3,pointRadius:6,pointBackgroundColor:LIME,pointBorderColor:'#0a1f14',pointBorderWidth:2}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+'% ('+X.form[c.dataIndex].d+'/'+X.form[c.dataIndex].t+')'}}},scales:{y:commonScale({min:20,max:50,ticks:{color:MUT,callback:v=>v+'%'}}),x:{grid:{display:false},ticks:tickCfg}},maintainAspectRatio:false}});
+
+// ===== MATCH TABLE =====
+function renderMatches(mode){
+ const arr=[...D.matches].sort((a,b)=>mode==='hard'?a.cor/a.tot-b.cor/b.tot:b.cor/b.tot-a.cor/a.tot).slice(0,12);
+ let h='<thead><tr><th>Trận</th><th>Cặp đấu</th><th class="col-hide-m">Tỉ số gốc</th><th class="col-hide-m">Quy đổi</th><th>Đúng</th><th>%</th></tr></thead><tbody>';
+ arr.forEach(m=>{const p=m.cor/m.tot*100,col=p>=60?GREENL:p<=20?RED:MUT;
+  h+='<tr><td><span class="rank-num">'+m.id+'</span></td><td class="name">'+m.pair+'</td><td class="col-hide-m"><b>'+m.score+'</b></td><td class="col-hide-m"><span class="tag">'+m.hc+'</span></td><td>'+m.cor+'/'+m.tot+'</td><td><span class="pill" style="background:'+col+'22;color:'+col+'">'+p.toFixed(0)+'%</span></td></tr>';});
+ document.getElementById('matchTable').innerHTML=h+'</tbody>';
+}
+renderMatches('hard');
+document.querySelectorAll('.tab[data-m]').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab[data-m]').forEach(x=>x.classList.remove('active'));t.classList.add('active');renderMatches(t.dataset.m);});
+
+// ===== MINI =====
+const li=(nm,vl,gold)=>'<li'+(gold?' class="gold"':'')+'><span class="nm">'+nm+'</span><span class="vl">'+vl+'</span></li>';
+document.getElementById('streakList').innerHTML=X.streak.map((s,i)=>li(s.ten,s.v+' trận',i===0)).join('');
+document.getElementById('loseList').innerHTML=X.lose.map((s,i)=>li(s.ten,s.v+' trận',i===0)).join('');
+document.getElementById('hoaList').innerHTML=X.hoa.map((s,i)=>li(s.ten,s.hoa+'/'+s.tot+' lần',i===0)).join('');
+document.getElementById('clutchList').innerHTML=X.clutch.map((s,i)=>li(s.ten,s.v+' đ',i===0)).join('');
+document.getElementById('udList2').innerHTML=X.underdog.map((s,i)=>li(s.ten,s.n+'/'+s.tot+' · '+s.pct+'%',i===0)).join('');
+const duo=(a,b,pct,same,tot,col)=>'<div class="pair"><span><b>'+a+'</b> & <b>'+b+'</b></span><span class="pill" style="background:'+col+'22;color:'+col+'">'+pct+'% · '+same+'/'+tot+'</span></div>';
+document.getElementById('twinList').innerHTML=X.twins.map(t=>duo(t.a,t.b,t.pct,t.same,t.tot,GREENL)).join('');
+document.getElementById('oppList').innerHTML=[...X.opposite].reverse().map(t=>duo(t.a,t.b,t.pct,t.same,t.tot,VIOLET)).join('');
+let dh='<thead><tr><th>Trận</th><th>Cặp đấu</th><th>Hòa</th><th>Đội 1</th><th>Đội 2</th><th>Kết quả</th></tr></thead><tbody>';
+X.div.forEach(m=>{const win={'Hòa':0,'Đội 1':1,'Đội 2':2}[m.out];const vals=[m.hoa,m.d1,m.d2];
+ dh+='<tr><td><span class="rank-num">'+m.id+'</span></td><td class="name">'+m.pair+'</td>'+[0,1,2].map(idx=>{const hl=idx===win;return '<td'+(hl?' style="background:rgba(34,197,94,.15);font-weight:800;color:'+GREENL+'"':'')+'>'+vals[idx]+'</td>';}).join('')+'<td><span class="pill" style="background:rgba(74,222,128,.12);color:'+MINT+'">'+m.out+'</span></td></tr>';});
+document.getElementById('divTable').innerHTML=dh+'</tbody>';
+
+// ===== SCROLL REVEAL + COUNTUP =====
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+// countup once kpis are in view
+const kpiIo=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('#kpis .v[data-target]').forEach(countUp);kpiIo.disconnect();}});},{threshold:.3});
+kpiIo.observe(document.getElementById('kpis'));
+</script>
+</body>
+</html>
